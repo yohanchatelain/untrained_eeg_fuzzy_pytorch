@@ -41,12 +41,15 @@ elu2, pool2 (dropout layers are identities in eval mode).
 
 ```bash
 python scripts/seed_ensembles.py --config configs/paper.yaml --features results/paper/gpu_features \
-    --out results/paper/B7 --k 1 2 5 10 20 --draws 50
+    --out results/paper/B7 --draws 50
 ```
 
-For K random CNNs (50 draws of K distinct seeds out of the 30 A1 seeds) the features or the
-per-seed predictions are averaged. With 30 seeds, draws of K = 20 share most of their seeds,
-which lowers their spread beyond what independent ensembles would show; treat K = 20 as indicative.
+For every K from 1 to 30 (up to 50 distinct draws of K seeds out of the 30 A1 seeds; all of
+them when fewer exist) the K random CNNs are combined three ways: averaged features (one probe),
+averaged predictions (soft voting) and a majority vote of the per-seed classes (one model per
+seed). `ensemble_curve.png` plots AUC and spread against K. Large K draws share most of their
+seeds, which lowers their spread beyond what independent ensembles would show; at K = 30 there
+is a single ensemble and no spread.
 
 ## Summary
 
