@@ -9,7 +9,7 @@ see `VARIANT`), its channels (all the dataset's, or the 19 of the 10-20 system),
 length and its amplitude scale. Its features, averaged over time patches with channel and
 embedding axes kept, play the role of the CNN features.
 
-  eegpt          EEGPT, 250 Hz, all channels, millivolts (assumed: units not documented)
+  eegpt          EEGPT, 250 Hz, the channels in its table, millivolts (assumed: units not documented)
   labram         LaBraM, 200 Hz, all channels, microvolts / 100 (0.1 mV units)
   bendr          InterpolatedBENDR, 250 Hz, any montage projected onto BENDR's 19 + SCALE,
                  each channel min-max scaled to [-1, 1] (assumed from BENDR's pipeline)
@@ -140,6 +140,10 @@ class Foundation(nn.Module):
             want = [c for c in names if c.upper() in lee]
         else:
             want = names
+        if cls_name == "EEGPT":  # channels outside its table would get another channel's embedding
+            from braindecode.models.eegpt import CHANNEL_DICT
+
+            want = [c for c in want if c.upper() in CHANNEL_DICT]
         missing = [c for c in want if c not in names]
         if missing:
             raise ValueError(f"{key}: the dataset lacks {missing}")
