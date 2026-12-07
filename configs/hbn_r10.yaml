@@ -32,6 +32,7 @@ cv_seed: 0
 loader: hbn_rest
 recording: "{pid}/eeg/{pid}_task-RestingState_eeg.set"
 require_recording: true  # participants without a resting recording are left out
+min_recording_s: 60  # one eyes-open + eyes-closed cycle; R11 has 3 files of 0-2 s, no cues
 rest_events: {instructed_toOpenEyes: open, instructed_toCloseEyes: closed}
 rest_periods: {open: 20, closed: 40}
 # The 19 10-20 channels, from EGI's HydroCel-129 correspondence table (Cz is the recording

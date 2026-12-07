@@ -127,6 +127,11 @@ def _task_participants(cfg):
         df = pd.read_csv(_data_dir(cfg) / "participants.tsv", sep="\t")
     if cfg.get("require_recording"):  # e.g. HBN: not every participant has a resting recording
         df = df[[(_data_dir(cfg) / cfg["recording"].format(pid=p)).exists() for p in df["participant_id"]]]
+    if cfg.get("min_recording_s"):  # e.g. HBN: a few resting files hold a second or less
+        import json
+        dur = lambda p: json.loads((_data_dir(cfg) / cfg["recording"].format(pid=p).replace(
+            "_eeg.set", "_eeg.json")).read_text()).get("RecordingDuration", 0)
+        df = df[[dur(p) >= cfg["min_recording_s"] for p in df["participant_id"]]]
     df["group"] = df["participant_id"].str.extract(r"sub-([a-z]+)", expand=False)  # e.g. pd, hc
     for task, t in cfg["tasks"].items():
         if "column" not in t:  # labels come from the blocks (e.g. eyes closed vs open)
