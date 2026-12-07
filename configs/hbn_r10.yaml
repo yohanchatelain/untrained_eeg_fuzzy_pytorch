@@ -1,0 +1,51 @@
+# Healthy Brain Network EEG, release R10 (OpenNeuro ds005515; Shirazi et al., NeurIPS 2025 EEG
+# challenge releases): children and adolescents aged 5-21, 128-channel EGI HydroCel net plus the
+# reference Cz, 500 Hz. Resting state: 20 s eyes open and 40 s eyes closed, cued five times.
+# CC-BY-SA 4.0. Releases R10 and R11 are in no pretraining corpus of the models we run (REVE's
+# appendix B lists R1-R9 only); they are run as two datasets, an independent replication.
+
+# Leave as null to use data/raw/ds005515 in the repo, downloaded automatically the first time
+# (resting-state files only, about 107 MB per participant).
+data_dir: null
+data_env: UNTRAINED_EEG_DS005515
+openneuro:
+  id: ds005515
+  version: "1.0.1"
+  include: [participants.tsv, participants.json, dataset_description.json, README,
+            "*_task-RestingState_*"]
+
+cache_dir: data/cache/ds005515
+results_dir: results
+
+# --- Recordings and preprocessing ----------------------------------------
+l_freq: 1.0
+h_freq: 40.0
+sfreq: 128
+segment_s: 20  # one block: one eyes-open period, or half an eyes-closed one
+window_s: 2
+max_windows: null
+
+# --- Probe ---------------------------------------------------------------
+cv_folds: 5
+cv_seed: 0
+
+loader: hbn_rest
+recording: "{pid}/eeg/{pid}_task-RestingState_eeg.set"
+require_recording: true  # participants without a resting recording are left out
+rest_events: {instructed_toOpenEyes: open, instructed_toCloseEyes: closed}
+rest_periods: {open: 20, closed: 40}
+# The 19 10-20 channels, from EGI's HydroCel-129 correspondence table (Cz is the recording
+# reference, a zero channel in the files; it carries its signal after the average reference).
+# Checked against MNE's electrode positions: each is the nearest net electrode, or within one
+# neighbour of it, to its 10-20 site.
+rename: {Fp1: E22, Fp2: E9, F7: E33, F3: E24, Fz: E11, F4: E124, F8: E122, T7: E45, C3: E36,
+         Cz: Cz, C4: E104, T8: E108, P7: E58, P3: E52, Pz: E62, P4: E92, P8: E96, O1: E70, O2: E83}
+channels: [Fp1, Fp2, F7, F3, Fz, F4, F8, T7, C3, Cz, C4, T8, P7, P3, Pz, P4, P8, O1, O2]
+
+# Tasks, fixed before any result: eyes closed vs open (blocks, participant-grouped folds, as
+# ds003478); sex and age group from the eyes-closed blocks. Age groups 5-8 vs 12 and older
+# (ages 9-11 left out, so the two groups are distinct, as LEMON's young vs old).
+tasks:
+  ec_eo: {}
+  sex_closed: {column: sex, positive: [F], negative: [M]}
+  age_closed: {column: age, positive_min: 12, negative_below: 9}

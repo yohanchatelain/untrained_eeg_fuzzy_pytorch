@@ -125,10 +125,18 @@ def _task_participants(cfg):
         df = df[df["participant_id"].isin(have)]  # those with EEG
     else:
         df = pd.read_csv(_data_dir(cfg) / "participants.tsv", sep="\t")
+    if cfg.get("require_recording"):  # e.g. HBN: not every participant has a resting recording
+        df = df[[(_data_dir(cfg) / cfg["recording"].format(pid=p)).exists() for p in df["participant_id"]]]
     df["group"] = df["participant_id"].str.extract(r"sub-([a-z]+)", expand=False)  # e.g. pd, hc
     for task, t in cfg["tasks"].items():
-        df[task] = np.where(df[t["column"]].isin(t["positive"]), 1.0,
-                            np.where(df[t["column"]].isin(t["negative"]), 0.0, np.nan))
+        if "column" not in t:  # labels come from the blocks (e.g. eyes closed vs open)
+            df[task] = np.nan
+        elif "positive_min" in t:  # a numeric column: positive >= positive_min, negative < negative_below
+            v = pd.to_numeric(df[t["column"]], errors="coerce")
+            df[task] = np.where(v >= t["positive_min"], 1.0, np.where(v < t["negative_below"], 0.0, np.nan))
+        else:
+            df[task] = np.where(df[t["column"]].isin(t["positive"]), 1.0,
+                                np.where(df[t["column"]].isin(t["negative"]), 0.0, np.nan))
     return df[["participant_id", *cfg["tasks"]]].reset_index(drop=True)
 
 
@@ -191,6 +199,40 @@ def preprocess_bnci(cfg, participant_id):
                 seg = data[:, start : start + n * win]
                 X.append(seg.reshape(len(seg), n, win).transpose(1, 0, 2))
                 cond += [name] * n
+    return np.concatenate(X).astype(np.float32), np.array(cond), ch_names
+
+
+def preprocess_hbn_rest(cfg, participant_id):
+    """HBN resting state: alternating eyes-open and eyes-closed periods, cued by events.
+
+    Each `instructed_toOpenEyes` / `instructed_toCloseEyes` event starts a period of
+    `rest_periods[condition]` seconds (20 s open, 40 s closed), cut into `segment_s` blocks of
+    `window_s` windows; a period cut short by the end of the recording keeps its complete blocks.
+    EGI HydroCel channels are renamed to their 10-20 equivalents (`rename`) before cleaning.
+    """
+    import mne
+
+    path = _data_dir(cfg) / cfg["recording"].format(pid=participant_id)
+    raw = mne.io.read_raw_eeglab(path, preload=True, verbose="error")
+    raw.rename_channels({old: new for new, old in cfg["rename"].items()})
+    events = pd.read_csv(str(path).replace("_eeg.set", "_events.tsv"), sep="\t")
+    data, ch_names = _clean(raw, cfg)
+    win, per_block = int(cfg["window_s"] * cfg["sfreq"]), int(cfg["segment_s"] / cfg["window_s"])
+    X, cond = [], []
+    for _, ev in events.iterrows():
+        condition = cfg["rest_events"].get(str(ev["value"]).strip())
+        if condition is None:
+            continue
+        start = int(round(ev["onset"] * cfg["sfreq"]))
+        blocks = int(cfg["rest_periods"][condition] / cfg["segment_s"])
+        blocks = min(blocks, (data.shape[1] - start) // (per_block * win))  # complete blocks only
+        if blocks <= 0:
+            continue
+        seg = data[:, start : start + blocks * per_block * win]
+        X.append(seg.reshape(len(seg), blocks * per_block, win).transpose(1, 0, 2))
+        cond += [condition] * (blocks * per_block)
+    if not X:  # no complete period (recording cut short)
+        return np.empty((0, len(ch_names), win), np.float32), np.array([], str), ch_names
     return np.concatenate(X).astype(np.float32), np.array(cond), ch_names
 
 
@@ -414,7 +456,8 @@ def load_windows(cfg, participant_id, build=True):
             raise SystemExit(f"Missing cache {path}. Run scripts/01_run_untrained.py first.")
         prep = {"resting": preprocess_resting, "bnci": preprocess_bnci,
                 "lemon": preprocess_lemon, "sleep": preprocess_sleep,
-                "rest_spans": preprocess_rest_spans, "lee2019": preprocess_lee2019}.get(cfg.get("loader"), preprocess_subject)
+                "rest_spans": preprocess_rest_spans, "lee2019": preprocess_lee2019,
+                "hbn_rest": preprocess_hbn_rest}.get(cfg.get("loader"), preprocess_subject)
         X, cond, ch_names = prep(cfg, participant_id)
         path.parent.mkdir(parents=True, exist_ok=True)
         np.savez(path, X=X, cond=cond, ch_names=ch_names)
