@@ -1,0 +1,61 @@
+# Lee et al. 2019 (OpenBMI, GigaScience; MOABB Lee2019_MI): 54 subjects, 2 sessions on different
+# days, each with a training and a test run of 100 left or right hand motor-imagery trials
+# (4 s of imagery after the cue), 62 EEG channels at 1000 Hz. GigaDB 100542, no registration.
+# Task: left vs right hand, as BNCI2014-001, with 400 trials per subject instead of 288.
+
+# Leave as null to use data/raw/lee2019_mi in the repo, downloaded automatically the first time
+# (108 files of about 600 MB, 66 GB: only the motor-imagery files of the GigaDB record).
+data_dir: null
+data_env: UNTRAINED_EEG_LEE2019_MI
+openneuro:  # not OpenNeuro: GigaDB's public S3 bucket
+  id: lee2019_mi
+  bucket: https://s3.ap-northeast-1.wasabisys.com/gigadb-datasets
+  prefix: live/pub/10.5524/100001_101000/100542
+  include: ["*_EEG_MI.mat"]
+
+cache_dir: data/cache/lee2019_mi
+results_dir: results
+
+# --- Recordings and preprocessing ----------------------------------------
+loader: lee2019
+participants: [subj01, subj02, subj03, subj04, subj05, subj06, subj07, subj08, subj09, subj10,
+               subj11, subj12, subj13, subj14, subj15, subj16, subj17, subj18, subj19, subj20,
+               subj21, subj22, subj23, subj24, subj25, subj26, subj27, subj28, subj29, subj30,
+               subj31, subj32, subj33, subj34, subj35, subj36, subj37, subj38, subj39, subj40,
+               subj41, subj42, subj43, subj44, subj45, subj46, subj47, subj48, subj49, subj50,
+               subj51, subj52, subj53, subj54]
+channels: [Fp1, Fp2, F7, F3, Fz, F4, F8, FC5, FC1, FC2, FC6, T7, C3, Cz, C4, T8, TP9, CP5, CP1,
+           CP2, CP6, TP10, P7, P3, Pz, P4, P8, PO9, O1, Oz, O2, PO10, FC3, FC4, C5, C1, C2, C6,
+           CP3, CPz, CP4, P1, P2, POz, FT9, FTT9h, TTP7h, TP7, TPP9h, FT10, FTT10h, TPP8h, TP8,
+           TPP10h, F9, F10, AF7, AF3, AF4, AF8, PO3, PO4]  # the order of the .mat files
+l_freq: 1.0
+h_freq: 40.0
+sfreq: 128
+trial_window: [0, 4]  # seconds after the cue: the 4 s of imagery
+window_s: 2
+segment_s: 4          # one trial = 2 windows, averaged into one sample
+max_windows: null
+preprocessing:
+  bcic2a:  # the pretrained ShallowFBCSPNet's input (skipped: FCz is not in this montage)
+    l_freq: 4.0
+    h_freq: 38.0
+    sfreq: 250
+    ems: {factor_new: 0.001, init_block_size: 1000}
+
+# --- Task and probe ------------------------------------------------------
+# Trial level, within subject: each subject's trials (both sessions) get their own
+# stratified 5-fold CV, as for BNCI2014-001; AUC over all subjects' trials.
+tasks:
+  mi_left_right: {level: trial}
+cv_folds: 5
+cv_seed: 0
+
+# Supervised training on this dataset and task: EEGNetv4's Lee2019_MI checkpoint is left out.
+exclude:
+  reason: trained on this dataset (leakage)
+  eegnetv4: [Lee2019_MI]
+# Pretraining overlap: Signal-JEPA (Guetschel et al. 2024) and REVE (appendix B) list Lee2019 in
+# their self-supervised pretraining data. Run and flagged, not excluded (decided 2026-12-07).
+flag:
+  reason: dataset listed in the model's pretraining corpus
+  extractors: [signal_jepa, reve_base, reve_large]

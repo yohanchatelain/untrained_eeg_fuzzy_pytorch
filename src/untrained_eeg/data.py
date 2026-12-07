@@ -137,7 +137,13 @@ def _clean(raw, cfg):
 
     Channels, average reference, a variant's channel subset (`pick`), band-pass, resample,
     microvolts, and a variant's exponential moving standardization (`ems`).
+    `add_reference` names the recording reference electrode (e.g. Pz in ds004584): it is added
+    back as a zero channel, so after the average reference it holds its own signal.
     """
+    if cfg.get("add_reference"):
+        import mne
+
+        mne.add_reference_channels(raw, cfg["add_reference"], copy=False)
     raw.pick(cfg["channels"])
     if cfg.get("reference", "average") == "average":  # "none" for bipolar derivations (sleep)
         raw.set_eeg_reference("average", verbose="error")
@@ -185,6 +191,39 @@ def preprocess_bnci(cfg, participant_id):
                 seg = data[:, start : start + n * win]
                 X.append(seg.reshape(len(seg), n, win).transpose(1, 0, 2))
                 cond += [name] * n
+    return np.concatenate(X).astype(np.float32), np.array(cond), ch_names
+
+
+def preprocess_lee2019(cfg, participant_id):
+    """Lee et al. 2019 (OpenBMI) motor imagery: left and right hand trials of both sessions.
+
+    Each session has a training and a test run of 100 trials; each run's continuous signal
+    (`x`, microvolts, 1000 Hz) is cleaned as one recording, then every trial gives the windows
+    of `trial_window` (seconds after the cue `t`; imagery lasts 4 s). `y_dec`: 1 right, 2 left.
+    """
+    import mne
+    import scipy.io
+
+    win = int(cfg["window_s"] * cfg["sfreq"])
+    t0, t1 = cfg["trial_window"]
+    n = int((t1 - t0) / cfg["window_s"])
+    k = int(participant_id.removeprefix("subj"))
+    X, cond = [], []
+    for session in (1, 2):
+        path = _data_dir(cfg) / f"session{session}" / f"s{k}" / f"sess{session:02d}_subj{k:02d}_EEG_MI.mat"
+        mat = scipy.io.loadmat(path, squeeze_me=True, struct_as_record=False)
+        for run in (mat["EEG_MI_train"], mat["EEG_MI_test"]):
+            info = mne.create_info(list(run.chan), run.fs, "eeg")
+            raw = mne.io.RawArray(run.x.T * 1e-6, info, verbose="error")  # stored in microvolts
+            data, ch_names = _clean(raw, cfg)
+            scale = cfg["sfreq"] / run.fs
+            for onset, y in zip(np.atleast_1d(run.t), np.atleast_1d(run.y_dec)):
+                start = int(round((onset - 1) * scale + t0 * cfg["sfreq"]))  # onset: 1-based sample
+                seg = data[:, start : start + n * win]
+                if seg.shape[1] < n * win:
+                    continue  # trial cut short by the end of the run
+                X.append(seg.reshape(len(seg), n, win).transpose(1, 0, 2))
+                cond += [{1: "right", 2: "left"}[int(y)]] * n
     return np.concatenate(X).astype(np.float32), np.array(cond), ch_names
 
 
@@ -375,7 +414,7 @@ def load_windows(cfg, participant_id, build=True):
             raise SystemExit(f"Missing cache {path}. Run scripts/01_run_untrained.py first.")
         prep = {"resting": preprocess_resting, "bnci": preprocess_bnci,
                 "lemon": preprocess_lemon, "sleep": preprocess_sleep,
-                "rest_spans": preprocess_rest_spans}.get(cfg.get("loader"), preprocess_subject)
+                "rest_spans": preprocess_rest_spans, "lee2019": preprocess_lee2019}.get(cfg.get("loader"), preprocess_subject)
         X, cond, ch_names = prep(cfg, participant_id)
         path.parent.mkdir(parents=True, exist_ok=True)
         np.savez(path, X=X, cond=cond, ch_names=ch_names)
