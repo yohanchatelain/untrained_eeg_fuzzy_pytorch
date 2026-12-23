@@ -1,0 +1,22 @@
+srun: NOTE: Your memory request of 8192.0M was likely submitted as 8.0G. Please note that Slurm interprets memory requests denominated in G as multiples of 1024M, not 1000M.
+srun: job 23384054 queued and waiting for resources
+srun: job 23384054 has been allocated resources
+A. Trivial features, same probe and folds (EEGPT: AUC 0.846, 30 splits 0.834 ± 0.048)
+  log RMS, all channels           1 feat  AUC 0.529  30 splits 0.554 ± 0.027  null 95% 0.662  p 0.3087
+  log variance per channel       32 feat  AUC 0.633  30 splits 0.611 ± 0.043  null 95% 0.717  p 0.1598
+  log band power per channel    160 feat  AUC 0.625  30 splits 0.604 ± 0.045  null 95% 0.717  p 0.1658
+
+C. Recording metadata, patients vs controls (AUC > 0.5: larger in patients)
+  duration_s   controls    191.5  patients    191.0  (medians)  AUC 0.556
+  n_channels   controls     41.0  patients     41.0  (medians)  AUC nan
+  sfreq        controls    512.0  patients    512.0  (medians)  AUC nan
+  segments     controls      3.0  patients      3.0  (medians)  AUC 0.533
+  rms_uv       controls      9.9  patients     11.4  (medians)  AUC 0.621
+
+D. EEGPT: influence of single participants
+  AUC without one participant (mean of 10 splits): 0.793 to 0.915
+  lowest when leaving out: sub-hc29 (0.793), sub-pd13 (0.795), sub-hc30 (0.801)
+  misclassified at P > 0.5 (split 0): 7 of 31: sub-pd3, sub-hc7, sub-pd9, sub-pd17, sub-hc24, sub-hc25, sub-hc32
+  EEGPT out-of-fold score vs log RMS: Spearman 0.18 (p 0.320)
+    within controls: Spearman 0.21 (p 0.444)
+    within patients: Spearman 0.02 (p 0.940)

@@ -1,0 +1,21 @@
+/scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/src/untrained_eeg/foundation.py:62: FutureWarning: Montage name 'standard_1005' is deprecated and will be removed in MNE 1.14. Use 'colin27_1005' instead.
+  spell = {c.upper(): c for c in mne.channels.make_standard_montage("standard_1005").ch_names}
+/scratch/ychatel/venv/untrained_eeg/lib/python3.11/site-packages/braindecode/models/eegpt.py:497: FutureWarning: Montage name 'standard_1020' is deprecated and will be removed in MNE 1.14. Use 'colin27_1020' instead.
+  montage = mne.channels.make_standard_montage("standard_1020")
+/scratch/ychatel/venv/untrained_eeg/lib/python3.11/site-packages/braindecode/models/eegpt.py:1452: FutureWarning: Montage name 'standard_1020' is deprecated and will be removed in MNE 1.14. Use 'colin27_1020' instead.
+  montage = make_standard_montage("standard_1020")
+loading 31 participants from /scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/data/cache/ds002778/fm250 ...
+session off: 31 participants, 32 channels, 500 samples per window
+  input = uV / 1       feature SD 1.16  AUC 0.646  30 splits 0.652 ± 0.047  null 95% 0.725  p 0.1379
+  input = uV / 100     feature SD 0.882  AUC 0.783  30 splits 0.710 ± 0.043  null 95% 0.725  p 0.0190
+  input = uV / 1000    feature SD 1.02  AUC 0.846  30 splits 0.834 ± 0.047  null 95% 0.738  p 0.0090
+  input = uV / 10000   feature SD 1.28  AUC 0.688  30 splits 0.673 ± 0.054  null 95% 0.708  p 0.0719
+/scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/src/untrained_eeg/foundation.py:62: FutureWarning: Montage name 'standard_1005' is deprecated and will be removed in MNE 1.14. Use 'colin27_1005' instead.
+  spell = {c.upper(): c for c in mne.channels.make_standard_montage("standard_1005").ch_names}
+/scratch/ychatel/venv/untrained_eeg/lib/python3.11/site-packages/braindecode/models/eegpt.py:497: FutureWarning: Montage name 'standard_1020' is deprecated and will be removed in MNE 1.14. Use 'colin27_1020' instead.
+  montage = mne.channels.make_standard_montage("standard_1020")
+/scratch/ychatel/venv/untrained_eeg/lib/python3.11/site-packages/braindecode/models/eegpt.py:1452: FutureWarning: Montage name 'standard_1020' is deprecated and will be removed in MNE 1.14. Use 'colin27_1020' instead.
+  montage = make_standard_montage("standard_1020")
+loading 31 participants from /scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/data/cache/ds002778_on/fm250 ...
+session on: 31 participants, 32 channels, 500 samples per window
+  input = uV / 1000    feature SD 1.02  AUC 0.863  30 splits 0.894 ± 0.028  null 95% 0.742  p 0.0050

@@ -1,0 +1,27 @@
+scattering         pd_closed       ensemble AUC 0.778  null 0.504 (95% 0.674, n 6865)  p 0.0029
+scattering         pd_closed       median   AUC 0.786  null 0.505 (95% 0.670, n 8214)  p 0.0024
+scattering         pd_closed       best     AUC 0.814  null 0.541 (95% 0.704, n 8164)  p 0.0024
+scattering         pd_open         ensemble AUC 0.723  null 0.497 (95% 0.672, n 1172)  p 0.0171
+scattering         pd_open         median   AUC 0.721  null 0.499 (95% 0.668, n 1232)  p 0.0162
+scattering         pd_open         best     AUC 0.726  null 0.529 (95% 0.698, n 696)  p 0.0287
+shallow            pd_vs_control   ensemble AUC 0.746  null 0.506 (95% 0.682, n 1723)  p 0.0116
+shallow            pd_vs_control   median   AUC 0.720  null 0.503 (95% 0.635, n 10000)  p 0.0019
+shallow            pd_vs_control   best     AUC 0.846  null 0.654 (95% 0.781, n 4704)  p 0.0043
+shallow            pd_closed       ensemble AUC 0.856  null 0.500 (95% 0.675, n 10000)  p 0.0003
+shallow            pd_closed       median   AUC 0.826  null 0.501 (95% 0.630, n 10000)  p 0.0001
+shallow            pd_closed       best     AUC 0.909  null 0.658 (95% 0.781, n 10000)  p 0.0002
+shallow            pd_open         ensemble AUC 0.656  null 0.500 (95% 0.668, n 317)  p 0.0631
+shallow            pd_open         median   AUC 0.597  null 0.499 (95% 0.613, n 171)  p 0.1170
+shallow            pd_open         best     AUC 0.763  null 0.649 (95% 0.770, n 327)  p 0.0612
+signal_jepa        pd_vs_control   ensemble AUC 0.642  null 0.500 (95% 0.683, n 149)  p 0.1342
+signal_jepa        pd_vs_control   median   AUC 0.642  null 0.500 (95% 0.683, n 149)  p 0.1342
+signal_jepa        pd_vs_control   best     AUC 0.642  null 0.500 (95% 0.683, n 149)  p 0.1342
+signal_jepa        pd_closed       ensemble AUC 0.530  null 0.510 (95% 0.692, n 46)  p 0.4348
+signal_jepa        pd_closed       median   AUC 0.530  null 0.510 (95% 0.692, n 46)  p 0.4348
+signal_jepa        pd_closed       best     AUC 0.530  null 0.510 (95% 0.692, n 46)  p 0.4348
+signal_jepa        pd_open         ensemble AUC 0.547  null 0.508 (95% 0.668, n 49)  p 0.4082
+signal_jepa        pd_open         median   AUC 0.547  null 0.508 (95% 0.668, n 49)  p 0.4082
+signal_jepa        pd_open         best     AUC 0.547  null 0.508 (95% 0.668, n 49)  p 0.4082
+wrote /scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/results/stats/permutation_ensemble_ds003490.csv: best: 7 of 42 significant after Holm
+wrote /scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/results/stats/permutation_ensemble_ds003490.csv: ensemble: 7 of 42 significant after Holm
+wrote /scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/results/stats/permutation_ensemble_ds003490.csv: median: 8 of 42 significant after Holm

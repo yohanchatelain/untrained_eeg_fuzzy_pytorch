@@ -1,0 +1,45 @@
+shallow_bcic2a: skipped, this dataset lacks its input
+shallow_pretrained: skipped, this dataset lacks its input
+/scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/src/untrained_eeg/foundation.py:62: FutureWarning: Montage name 'standard_1005' is deprecated and will be removed in MNE 1.14. Use 'colin27_1005' instead.
+  spell = {c.upper(): c for c in mne.channels.make_standard_montage("standard_1005").ch_names}
+/scratch/ychatel/venv/untrained_eeg/lib/python3.11/site-packages/braindecode/models/eegpt.py:497: FutureWarning: Montage name 'standard_1020' is deprecated and will be removed in MNE 1.14. Use 'colin27_1020' instead.
+  montage = mne.channels.make_standard_montage("standard_1020")
+/scratch/ychatel/venv/untrained_eeg/lib/python3.11/site-packages/braindecode/models/eegpt.py:1452: FutureWarning: Montage name 'standard_1020' is deprecated and will be removed in MNE 1.14. Use 'colin27_1020' instead.
+  montage = make_standard_montage("standard_1020")
+/scratch/ychatel/venv/untrained_eeg/lib/python3.11/site-packages/braindecode/models/labram.py:399: UserWarning: Labram chs_info does not match LABRAM_CHANNEL_ORDER (got 63 of 128). Pass ch_names to forward() per batch, or use InterpolatedLaBraM.
+  warn(
+loading 50 participants from /scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/data/cache/ds003490/fm200 ...
+labram             pretrained         12600 features
+/scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/src/untrained_eeg/foundation.py:62: FutureWarning: Montage name 'standard_1005' is deprecated and will be removed in MNE 1.14. Use 'colin27_1005' instead.
+  spell = {c.upper(): c for c in mne.channels.make_standard_montage("standard_1005").ch_names}
+cbramod            pretrained         12600 features
+/scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/src/untrained_eeg/foundation.py:62: FutureWarning: Montage name 'standard_1005' is deprecated and will be removed in MNE 1.14. Use 'colin27_1005' instead.
+  spell = {c.upper(): c for c in mne.channels.make_standard_montage("standard_1005").ch_names}
+eegdino_small      pretrained          3800 features
+/scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/src/untrained_eeg/foundation.py:62: FutureWarning: Montage name 'standard_1005' is deprecated and will be removed in MNE 1.14. Use 'colin27_1005' instead.
+  spell = {c.upper(): c for c in mne.channels.make_standard_montage("standard_1005").ch_names}
+eegdino_medium     pretrained          9728 features
+/scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/src/untrained_eeg/foundation.py:62: FutureWarning: Montage name 'standard_1005' is deprecated and will be removed in MNE 1.14. Use 'colin27_1005' instead.
+  spell = {c.upper(): c for c in mne.channels.make_standard_montage("standard_1005").ch_names}
+loading 50 participants from /scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/data/cache/ds003490/fm200_30s ...
+codebrain          pretrained          3800 features
+/scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/src/untrained_eeg/foundation.py:62: FutureWarning: Montage name 'standard_1005' is deprecated and will be removed in MNE 1.14. Use 'colin27_1005' instead.
+  spell = {c.upper(): c for c in mne.channels.make_standard_montage("standard_1005").ch_names}
+/scratch/ychatel/venv/untrained_eeg/lib/python3.11/site-packages/braindecode/models/eegpt.py:1313: RuntimeWarning: Unknown channel name(s) in chs_info: ['FT9', 'TP9', 'TP10', 'FT10', 'AFz']. Falling back to sequential channel IDs for these unknown channels, while preserving pretrained embeddings for known channels.Map your channel names to EEGPT_CHANNELS to preserve pretrained channel embeddings.
+  mne.utils.warn(
+loading 50 participants from /scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/data/cache/ds003490/fm250 ...
+Traceback (most recent call last):
+  File "/scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/scripts/phase1_features.py", line 128, in <module>
+    model = make(n_chans, n_times)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/scripts/phase1_features.py", line 71, in <lambda>
+    return [("pretrained", lambda c, t: Foundation(name, cfg["channels"], t))]
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/src/untrained_eeg/foundation.py", line 148, in __init__
+    self.model = _build(cls_name, repo, want, sfreq, n_times, how)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/src/untrained_eeg/foundation.py", line 104, in _build
+    load_weights(model, hf_hub_download(repo, "model.safetensors"))
+  File "/scratch/ychatel/untrained_eeg_fuzzy_pytorch/.claude/worktrees/eegpt-pd-checks/src/untrained_eeg/foundation.py", line 125, in load_weights
+    raise RuntimeError(f"pretrained weights missing for {left}")
+RuntimeError: pretrained weights missing for ['chans_id', 'target_encoder.chan_embed.weight']
